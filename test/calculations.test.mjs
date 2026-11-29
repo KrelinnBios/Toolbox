@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { adRoas, affiliateCommission, lifetimeVsSubscription, mrrGoal, emailListGrowth, outsourceVsDiy, refundChargeback, sponsorshipCpm, tieredPricing, aiApiCost, pricingProfit, projectQuote, revenueGoal, subscriptionCosts, annualPricing, breakEven, churnStats, conversionRate, discountImpact, freelanceRate, hourlyToSalary, isToolSlug, ltvCac, mrrProjection, netRevenueRetention, paymentFees, priceIncrease, referralLoop, runway, saasProfit, taxReserve, loanPayment, compoundSavings, bmi, dailyCalorie, dateDifference, overtimePay, meetingCost, videoRevenue, fanGrowth, engagementRate, cashflowProjection, growthRateConvert, TOOL_CATEGORIES, TOOL_CURRENCIES, TOOL_SLUGS, toolCategoryOf, } from "../calculations.js";
 import { toolsCopyZh } from "../calculator-copy.js";
+import * as calculatorViews from "../calculator-views.js";
 const toolsCopy = { zh: toolsCopyZh };
 describe("免费工具计算", () => {
     it("合并工具：手续费只扣一次，利润与回本销量使用同一组成本", () => {
@@ -575,5 +576,22 @@ describe("免费工具计算", () => {
         assert.ok(Math.abs(weekly.annual - 67.77) < 0.01);
         assert.strictEqual(growthRateConvert({ percent: 0, periodsPerYear: 12 }).doublingMonths, null);
         assert.strictEqual(growthRateConvert({ percent: -10, periodsPerYear: 12 }).doublingMonths, null);
+    });
+});
+describe("计算器视图加载", () => {
+    it("视图模块可解析并提供各计算器渲染函数", () => {
+        assert.strictEqual(typeof calculatorViews.ProfitCalculator, "function");
+        assert.strictEqual(typeof calculatorViews.DailyCalorieCalculator, "function");
+        assert.strictEqual(typeof calculatorViews.withCurrencyLabels, "function");
+    });
+    it("所有计算器默认视图都能渲染出表单和结果", () => {
+        const text = calculatorViews.withCurrencyLabels(toolsCopyZh, "CNY");
+        const names = Object.keys(calculatorViews).filter(name => name.endsWith("Calculator"));
+        assert.ok(names.length > 30);
+        for (const name of names) {
+            const result = calculatorViews[name]({ locale: "zh", text, currency: "CNY", values: {} });
+            assert.strictEqual(typeof result.inputs, "string", `${name} 表单`);
+            assert.strictEqual(typeof result.output, "string", `${name} 结果`);
+        }
     });
 });

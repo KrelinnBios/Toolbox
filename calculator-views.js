@@ -678,7 +678,7 @@ export function DailyCalorieCalculator({ locale, text, currency, values }) {
       ${selectField({ id: "calorie-activity", name: "activity", label: text.labels.activity, value: activity, options: activities })} </div>`, output: `<dl class="tool-results" aria-live="polite">
       ${resultRow({ label: text.results.bmr, value: energy(result.bmr) })}
       ${resultRow({ label: text.results.tdee, value: energy(result.tdee), strong: true })} </dl>
-<p class="tool-note">${escapeHtml(text.results.calorieNote)}</p>`;
+<p class="tool-note">${escapeHtml(text.results.calorieNote)}</p>` };
 }
 export function DateDifferenceCalculator({ locale, text, currency, values }) {
     // 首次进入带今天与 30 天后的默认值；用户清空某项时显示提示。
@@ -842,7 +842,7 @@ export function CashflowProjectionCalculator({ locale, text, currency, values })
       ${resultRow({ label: text.results.cashflowLowPoint, value: format.money(result.lowPoint) })}
       ${resultRow({ label: text.results.cashflowExhausted, value: result.exhaustedMonth === null ? text.results.cashflowNeverExhausted : `${text.results.month} ${result.exhaustedMonth}` })} </dl>
 <div class="tool-table-wrap"><table class="tool-table"><thead><tr>
-        ${[text.results.month, text.results.cashflowRevenue.replace(/（.*）/, ""), text.results.cashflowExpenses.replace(/（.*）/, ""), text.results.cashflowEnd].map((label) => `<th scope="col">${escapeHtml(label)}</th>`).join("")}
+        ${[text.results.month, text.labels.cashflowRevenue.replace(/（.*）/, ""), text.labels.cashflowExpenses.replace(/（.*）/, ""), text.results.cashflowEnd].map((label) => `<th scope="col">${escapeHtml(label)}</th>`).join("")}
       </tr></thead><tbody>${result.points.map((point) => `<tr><td>${escapeHtml(point.month)}</td><td>${escapeHtml(format.money(point.revenue))}</td><td>${escapeHtml(format.money(point.expenses))}</td><td>${escapeHtml(format.money(point.endCash))}</td></tr>`).join("")}</tbody></table></div>
 <p class="tool-note">${escapeHtml(text.results.cashflowNote)}</p>` };
 }

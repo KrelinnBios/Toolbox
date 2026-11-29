@@ -5,7 +5,7 @@ import { escapeHtml, field, resultRow } from "./calculator-ui.js?v=202610241";
 const slug = new URLSearchParams(location.search).get("tool");
 const isTool = TOOL_SLUGS.includes(slug);
 // 工具目录无需加载计算器视图；仅详情页下载并初始化。
-const views = isTool ? await import("./calculator-views.js?v=202611231") : null;
+const views = isTool ? await import("./calculator-views.js?v=202611293") : null;
 
 const calculators = isTool ? {
   "pricing-profit-calculator": views.ProfitCalculator,
