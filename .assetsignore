@@ -1,0 +1,16 @@
+.git
+.gitignore
+.assetsignore
+.wrangler
+.alma-snapshots
+.openchamber
+.ot
+node_modules
+wrangler.jsonc
+wrangler.toml
+README.md
+AGENTS.md
+LICENSE
+docs
+screenshots
+test
