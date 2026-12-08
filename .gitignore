@@ -1,3 +1,17 @@
 .alma-snapshots
 /.ot
 .wrangler/
+node_modules/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+*.tsbuildinfo
+
+.next/
+.open-next/
+next-env.d.ts
+playwright-report/
+test-results/
+.migration/

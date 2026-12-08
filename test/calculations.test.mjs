@@ -1,9 +1,19 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
-import { adRoas, affiliateCommission, lifetimeVsSubscription, mrrGoal, emailListGrowth, outsourceVsDiy, refundChargeback, sponsorshipCpm, tieredPricing, aiApiCost, pricingProfit, projectQuote, revenueGoal, subscriptionCosts, annualPricing, breakEven, churnStats, conversionRate, discountImpact, freelanceRate, hourlyToSalary, isToolSlug, ltvCac, mrrProjection, netRevenueRetention, paymentFees, priceIncrease, referralLoop, runway, saasProfit, taxReserve, loanPayment, compoundSavings, bmi, dailyCalorie, dateDifference, overtimePay, meetingCost, videoRevenue, fanGrowth, engagementRate, cashflowProjection, growthRateConvert, TOOL_CATEGORIES, TOOL_CURRENCIES, TOOL_SLUGS, toolCategoryOf, } from "../calculations.js";
-import { toolsCopyZh } from "../calculator-copy.js";
-import * as calculatorViews from "../calculator-views.js";
-const toolsCopy = { zh: toolsCopyZh };
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+    adRoas, affiliateCommission, lifetimeVsSubscription, mrrGoal, emailListGrowth, outsourceVsDiy,
+    refundChargeback, sponsorshipCpm, tieredPricing, aiApiCost, pricingProfit, projectQuote, revenueGoal,
+    subscriptionCosts, annualPricing, breakEven, churnStats, conversionRate, discountImpact, freelanceRate,
+    hourlyToSalary, ltvCac, mrrProjection, netRevenueRetention, paymentFees, priceIncrease, referralLoop,
+    runway, saasProfit, taxReserve, loanPayment, compoundSavings, bmi, dailyCalorie, dateDifference,
+    overtimePay, meetingCost, videoRevenue, fanGrowth, engagementRate, cashflowProjection, growthRateConvert,
+    TOOL_CURRENCIES,
+} from "../features/calculators/engine";
+import { isToolSlug, TOOL_CATEGORIES, TOOL_SLUGS, toolCategoryOf } from "../features/calculators/registry";
+import { CalculatorDetail } from "../features/calculators/components/calculator-detail";
+import { toolsCopyZh } from "../i18n/calculators";
 describe("免费工具计算", () => {
     it("合并工具：手续费只扣一次，利润与回本销量使用同一组成本", () => {
         const input = { price: 20, customers: 100, feePercent: 3, feeFixed: 0.3, costs: 500, variableCost: 5, targetNet: 18 };
@@ -67,11 +77,9 @@ describe("免费工具计算", () => {
         assert.deepStrictEqual(subscriptionCosts([{ amount: 0, period: "annual" }]).shares, [0]);
     });
     it("简体中文文案完整覆盖全部工具", () => {
-        for (const text of Object.values(toolsCopy)) {
-            assert.deepStrictEqual(Object.keys(text.tools).sort(), [...TOOL_SLUGS].sort());
-            for (const tool of Object.values(text.tools)) {
-                assert.strictEqual(Object.values(tool).every(value => value.trim().length > 0), true);
-            }
+        assert.deepStrictEqual(Object.keys(toolsCopyZh.tools).sort(), [...TOOL_SLUGS].sort());
+        for (const tool of Object.values(toolsCopyZh.tools)) {
+            assert.ok(Object.values(tool).every(value => value.trim().length > 0));
         }
     });
     it("SaaS 利润：扣除比例与固定手续费后减去运营成本", () => {
@@ -211,42 +219,41 @@ describe("免费工具计算", () => {
     it("每个工具恰好属于一个分类", () => {
         const listed = TOOL_CATEGORIES.flatMap((category) => [...category.slugs]);
         assert.deepStrictEqual([...listed].sort(), [...TOOL_SLUGS].sort());
-        assert.strictEqual(toolCategoryOf("churn-rate-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("freelance-income-calculator"), "planning");
-        assert.strictEqual(toolCategoryOf("runway-calculator"), "planning");
-        assert.strictEqual(toolCategoryOf("referral-loop-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("pricing-adjustment-calculator"), "revenue");
-        assert.strictEqual(toolCategoryOf("conversion-rate-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("pricing-profit-calculator"), "revenue");
-        assert.strictEqual(toolCategoryOf("ai-api-cost-calculator"), "planning");
-        assert.strictEqual(toolCategoryOf("subscription-cost-calculator"), "planning");
-        assert.strictEqual(toolCategoryOf("revenue-goal-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("nrr-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("ad-roas-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("email-list-growth-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("tiered-pricing-calculator"), "revenue");
-        assert.strictEqual(toolCategoryOf("refund-chargeback-calculator"), "revenue");
-        assert.strictEqual(toolCategoryOf("sponsorship-cpm-calculator"), "revenue");
-        assert.strictEqual(toolCategoryOf("outsource-vs-diy-calculator"), "planning");
-        assert.strictEqual(toolCategoryOf("lifetime-vs-subscription-calculator"), "revenue");
-        assert.strictEqual(toolCategoryOf("affiliate-commission-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("mrr-goal-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("growth-rate-calculator"), "growth");
-        assert.strictEqual(toolCategoryOf("cashflow-projection-calculator"), "planning");
-        assert.strictEqual(toolCategoryOf("loan-payment-calculator"), "life");
-        assert.strictEqual(toolCategoryOf("compound-savings-calculator"), "life");
-        assert.strictEqual(toolCategoryOf("bmi-calculator"), "life");
-        assert.strictEqual(toolCategoryOf("daily-calorie-calculator"), "life");
-        assert.strictEqual(toolCategoryOf("date-difference-calculator"), "time");
-        assert.strictEqual(toolCategoryOf("overtime-pay-calculator"), "time");
-        assert.strictEqual(toolCategoryOf("meeting-cost-calculator"), "time");
-        assert.strictEqual(toolCategoryOf("video-revenue-calculator"), "creator");
-        assert.strictEqual(toolCategoryOf("fan-growth-calculator"), "creator");
-        assert.strictEqual(toolCategoryOf("engagement-rate-calculator"), "creator");
+        assert.strictEqual(toolCategoryOf("churn-rate-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("freelance-income-calculator").id, "planning");
+        assert.strictEqual(toolCategoryOf("runway-calculator").id, "planning");
+        assert.strictEqual(toolCategoryOf("referral-loop-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("pricing-adjustment-calculator").id, "revenue");
+        assert.strictEqual(toolCategoryOf("conversion-rate-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("pricing-profit-calculator").id, "revenue");
+        assert.strictEqual(toolCategoryOf("ai-api-cost-calculator").id, "planning");
+        assert.strictEqual(toolCategoryOf("subscription-cost-calculator").id, "planning");
+        assert.strictEqual(toolCategoryOf("revenue-goal-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("nrr-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("ad-roas-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("email-list-growth-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("tiered-pricing-calculator").id, "revenue");
+        assert.strictEqual(toolCategoryOf("refund-chargeback-calculator").id, "revenue");
+        assert.strictEqual(toolCategoryOf("sponsorship-cpm-calculator").id, "revenue");
+        assert.strictEqual(toolCategoryOf("outsource-vs-diy-calculator").id, "planning");
+        assert.strictEqual(toolCategoryOf("lifetime-vs-subscription-calculator").id, "revenue");
+        assert.strictEqual(toolCategoryOf("affiliate-commission-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("mrr-goal-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("growth-rate-calculator").id, "growth");
+        assert.strictEqual(toolCategoryOf("cashflow-projection-calculator").id, "planning");
+        assert.strictEqual(toolCategoryOf("loan-payment-calculator").id, "life");
+        assert.strictEqual(toolCategoryOf("compound-savings-calculator").id, "life");
+        assert.strictEqual(toolCategoryOf("bmi-calculator").id, "life");
+        assert.strictEqual(toolCategoryOf("daily-calorie-calculator").id, "life");
+        assert.strictEqual(toolCategoryOf("date-difference-calculator").id, "time");
+        assert.strictEqual(toolCategoryOf("overtime-pay-calculator").id, "time");
+        assert.strictEqual(toolCategoryOf("meeting-cost-calculator").id, "time");
+        assert.strictEqual(toolCategoryOf("video-revenue-calculator").id, "creator");
+        assert.strictEqual(toolCategoryOf("fan-growth-calculator").id, "creator");
+        assert.strictEqual(toolCategoryOf("engagement-rate-calculator").id, "creator");
     });
     it("只识别已发布的工具路径", () => {
-        assert.strictEqual((TOOL_SLUGS).length, 35);
-        assert.strictEqual(new Set(TOOL_SLUGS).size, 35);
+        assert.strictEqual(new Set(TOOL_SLUGS).size, TOOL_SLUGS.length);
         assert.strictEqual(isToolSlug("nrr-calculator"), true);
         assert.strictEqual(isToolSlug("mrr-calculator"), true);
         assert.strictEqual(isToolSlug("freelance-income-calculator"), true);
@@ -256,15 +263,12 @@ describe("免费工具计算", () => {
     });
     it("金额字段用占位符标注币种，简体中文提供全部币种名称", () => {
         assert.deepStrictEqual(TOOL_CURRENCIES, ["USD", "EUR", "GBP", "JPY", "CNY", "HKD", "TWD"]);
-        for (const text of Object.values(toolsCopy)) {
-            assert.deepStrictEqual(Object.keys(text.currency.names).sort(), [...TOOL_CURRENCIES].sort());
-            assert.ok((TOOL_CURRENCIES).includes(text.currency.defaultCurrency));
-            for (const label of Object.values(text.labels)) {
-                assert.doesNotMatch(label, /USD|美元/);
-            }
-            assert.ok((text.labels.price).includes("{currency}"));
+        assert.deepStrictEqual(Object.keys(toolsCopyZh.currency.names).sort(), [...TOOL_CURRENCIES].sort());
+        for (const label of Object.values(toolsCopyZh.labels)) {
+            assert.doesNotMatch(label, /USD|美元/);
         }
-        assert.strictEqual(toolsCopy.zh.currency.defaultCurrency, "CNY");
+        assert.ok(toolsCopyZh.labels.price.includes("{currency}"));
+        assert.strictEqual(toolsCopyZh.currency.defaultCurrency, "CNY");
     });
     it("现金流跑道：净烧钱、可支撑月数与六个月安全线", () => {
         const result = runway({ cash: 50000, monthlyExpenses: 4000, monthlyRevenue: 1500 });
@@ -579,19 +583,18 @@ describe("免费工具计算", () => {
     });
 });
 describe("计算器视图加载", () => {
-    it("视图模块可解析并提供各计算器渲染函数", () => {
-        assert.strictEqual(typeof calculatorViews.ProfitCalculator, "function");
-        assert.strictEqual(typeof calculatorViews.DailyCalorieCalculator, "function");
-        assert.strictEqual(typeof calculatorViews.withCurrencyLabels, "function");
+    it("目录与计算器详情共用名称、分类和导航锚点", () => {
+        for (const id of TOOL_SLUGS) {
+            const html = renderToStaticMarkup(createElement(CalculatorDetail, { id }));
+            assert.ok(html.includes(toolsCopyZh.tools[id].name), id);
+            assert.ok(html.includes(`href="/tools#${toolCategoryOf(id).id}"`), id);
+        }
     });
     it("所有计算器默认视图都能渲染出表单和结果", () => {
-        const text = calculatorViews.withCurrencyLabels(toolsCopyZh, "CNY");
-        const names = Object.keys(calculatorViews).filter(name => name.endsWith("Calculator"));
-        assert.ok(names.length > 30);
-        for (const name of names) {
-            const result = calculatorViews[name]({ locale: "zh", text, currency: "CNY", values: {} });
-            assert.strictEqual(typeof result.inputs, "string", `${name} 表单`);
-            assert.strictEqual(typeof result.output, "string", `${name} 结果`);
+        for (const id of TOOL_SLUGS) {
+            const html = renderToStaticMarkup(createElement(CalculatorDetail, { id }));
+            assert.ok(html.includes('id="calculator-form"'), `${id} 表单`);
+            assert.ok(html.includes('id="calculator-output"'), `${id} 结果`);
         }
     });
 });

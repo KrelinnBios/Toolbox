@@ -1,0 +1,15 @@
+# 支付模式：mock（本地免密钥模拟收银台）/ test（Dodo test_mode）/ live（Dodo live_mode）
+TOOLBOX_PAYMENT_MODE="mock"
+
+# 调试快捷工具开关（1=启用切角色/一键重置示例数据，线上正式请设为 0）
+TOOLBOX_DEV_TOOLS="1"
+
+# Dodo Payments 测试模式凭据（TOOLBOX_PAYMENT_MODE=test 时必填）
+DODO_PAYMENTS_API_KEY=""
+DODO_PAYMENTS_WEBHOOK_KEY=""
+DODO_TEST_HOME_PRODUCT_ID=""
+
+# Dodo Payments 正式模式凭据（首页推广商品须使用与站内报价一致的一次性美元定价）
+DODO_LIVE_API_KEY=""
+DODO_LIVE_WEBHOOK_KEY=""
+DODO_LIVE_HOME_PRODUCT_ID=""

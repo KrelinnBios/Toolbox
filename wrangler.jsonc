@@ -1,9 +1,30 @@
 {
-  "name": "toolbox",
+  "name": "toolbox-next-local",
+  "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-25",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
-    "directory": "./",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "toolbox-next-local",
+      "database_id": "10000000-0000-4000-8000-000000000001",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "TOOLBOX_PAYMENT_MODE": "mock",
+    "TOOLBOX_DEV_TOOLS": "1"
+  },
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 4177
   }
 }

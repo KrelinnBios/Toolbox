@@ -1,0 +1,40 @@
+{
+  "name": "toolbox",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run db:migrate:local && next dev --hostname 127.0.0.1 --port 4178",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude \".alma-snapshots/**\" --exclude \".migration/**\" test/ tests/unit/",
+    "check": "npm run typecheck && npm test",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to .migration/preview-state",
+    "build:cloudflare": "opennextjs-cloudflare build --config wrangler.jsonc",
+    "preview:cloudflare": "opennextjs-cloudflare preview --config wrangler.jsonc --persist-to .migration/preview-state",
+    "preview": "npm run db:migrate:local && npm run build:cloudflare && npm run preview:cloudflare",
+    "test:e2e": "playwright test",
+    "preview:e2e": "node tests/e2e/start-preview.mjs"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "1.20.2",
+    "dodopayments": "^2.51.0",
+    "hono": "^4.11.7",
+    "next": "16.3.2",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@playwright/test": "1.62.1",
+    "@tailwindcss/postcss": "4.2.1",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "tailwindcss": "4.2.1",
+    "typescript": "^5.9.3",
+    "vitest": "4.1.10",
+    "wrangler": "^4.70.0"
+  }
+}
