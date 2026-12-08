@@ -106,6 +106,8 @@ VALUES ('账号 ID', '管理员用户名', '密码哈希', 'admin', unixepoch() 
 
 Playwright 覆盖公开目录、旧链接、无 JavaScript 首屏、登录弹窗、草稿与计算输入的生命周期，以及隔离 D1 中的申请、审核、模拟付款、收据、延期与下架。
 
+Cloudflare Workers Builds 的构建命令使用 `npm run build:cloudflare:production`，部署命令使用 `npm run deploy:cloudflare:production`。生产配置对应现有的 `toolbox` Worker 和 `toolbox-db`，保留控制台的域名关联、Dodo 商品变量和支付密钥。数据库迁移与应用部署分开执行。
+
 ## 项目结构
 
 - `app/` 与 `components/`：页面、公共布局、SEO 与共享交互。

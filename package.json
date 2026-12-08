@@ -11,6 +11,8 @@
     "check": "npm run typecheck && npm test",
     "db:migrate:local": "wrangler d1 migrations apply DB --local --persist-to .migration/preview-state",
     "build:cloudflare": "opennextjs-cloudflare build --config wrangler.jsonc",
+    "build:cloudflare:production": "opennextjs-cloudflare build --config wrangler.production.jsonc",
+    "deploy:cloudflare:production": "opennextjs-cloudflare deploy --config wrangler.production.jsonc",
     "preview:cloudflare": "opennextjs-cloudflare preview --config wrangler.jsonc --persist-to .migration/preview-state",
     "preview": "npm run db:migrate:local && npm run build:cloudflare && npm run preview:cloudflare",
     "test:e2e": "playwright test",
