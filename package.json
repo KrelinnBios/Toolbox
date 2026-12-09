@@ -19,13 +19,13 @@
     "preview:e2e": "node tests/e2e/start-preview.mjs"
   },
   "dependencies": {
-    "@opennextjs/cloudflare": "1.20.2",
+    "@opennextjs/cloudflare": "1.20.20",
     "dodopayments": "^2.51.0",
     "hono": "^4.11.7",
-    "next": "16.3.2",
+    "next": "16.5.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "zod": "3.25.76"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",
@@ -36,7 +36,7 @@
     "@types/react-dom": "19.2.3",
     "tailwindcss": "4.2.1",
     "typescript": "^5.9.3",
-    "vitest": "4.1.10",
-    "wrangler": "^4.70.0"
+    "vitest": "4.1.12",
+    "wrangler": "^4.172.1"
   }
 }
