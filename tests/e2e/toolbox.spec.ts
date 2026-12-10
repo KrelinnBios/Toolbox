@@ -53,10 +53,12 @@ test("旧页面链接可访问，旧工具 URL 保留场景锚点", async ({ pag
     expect(legacy.headers().location).toBe(newPath);
   }
   expect((await request.get("/404.html")).status()).toBe(404);
-  const response = await request.get("/tools?tool=pricing-adjustment-calculator&from=saved", { maxRedirects: 0 });
-  expect(response.status()).toBe(308);
-  expect(response.headers().location).toContain("/tools/pricing-adjustment?from=saved");
-  await page.goto("/tools?tool=pricing-adjustment-calculator&from=saved#discount");
+  for (const id of ["pricing-adjustment-calculator", "pricing-adjustment"]) {
+    const response = await request.get(`/tools?tool=${id}&from=saved&tag=a&tag=b`, { maxRedirects: 0 });
+    expect(response.status(), id).toBe(308);
+    expect(response.headers().location).toContain("/tools/pricing-adjustment?from=saved&tag=a&tag=b");
+  }
+  await page.goto("/tools?tool=pricing-adjustment&from=saved#discount");
   await expect(page).toHaveURL(/\/tools\/pricing-adjustment\?from=saved#discount$/);
   await expect(page.getByRole("button", { name: "促销折扣" })).toHaveAttribute("aria-pressed", "true");
   const editable = page.locator("#calculator-form input").first();
