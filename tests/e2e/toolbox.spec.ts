@@ -32,6 +32,39 @@ test("资源导航可搜索、清除并恢复分类", async ({ page, request }) 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+test("手机端在目录之间切换时页头位置保持一致，统计位于标题右侧", async ({ page }) => {
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto("/");
+    const headerBounds = () => Promise.all(
+      [".tools-brand", '.tools-sidebar-link[aria-label="GitHub"]', ".page-switch a:first-child", ".page-switch a:last-child"]
+        .map(selector => page.locator(selector).boundingBox()),
+    );
+    const checkTitle = async (title: string, unit: string) => {
+      const heading = page.getByRole("heading", { level: 1, name: title });
+      const count = page.locator(".tools-profile .tools-total");
+      await expect(heading).toBeVisible();
+      await expect(count).toHaveText(new RegExp(`^共 [0-9]+ 个${unit}$`));
+      const h = (await heading.boundingBox())!;
+      const c = (await count.boundingBox())!;
+      expect(c.x).toBeGreaterThanOrEqual(h.x + h.width);
+      expect(c.y + c.height / 2).toBeCloseTo(h.y + h.height / 2, 0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      return [h.x, h.y, c.x + c.width];
+    };
+    const resources = await checkTitle("资源导航", "站点");
+    const initialHeader = await headerBounds();
+    expect(initialHeader.every(Boolean)).toBe(true);
+    expect(initialHeader[1]!.x + initialHeader[1]!.width).toBeLessThanOrEqual(initialHeader[2]!.x);
+    await page.locator('.page-switch a[href="/tools"]').click();
+    expect(await checkTitle("在线工具", "工具")).toEqual(resources);
+    expect(await headerBounds()).toEqual(initialHeader);
+    await page.locator('.page-switch a[href="/"]').click();
+    expect(await checkTitle("资源导航", "站点")).toEqual(resources);
+    expect(await headerBounds()).toEqual(initialHeader);
+  }
+});
+
 test("每个已注册的计算器独立路由由服务端给出可读内容", async ({ request }) => {
   const tools = toolGroups.flatMap(group => group.tools);
   expect((await request.get("/tools/toolbox-unknown-tool")).status()).toBe(404);

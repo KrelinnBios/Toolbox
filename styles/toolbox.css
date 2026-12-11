@@ -773,7 +773,7 @@ main {
 
   main { width: auto; margin: 0 16px; padding: 0 0 calc(40px + env(safe-area-inset-bottom, 0px)); }
 
-  .tools-profile { flex-direction: column; align-items: flex-start; gap: 8px; padding: 22px 0 0; }
+  .tools-profile { gap: 8px; padding: 22px 0 0; }
   .tools-heading h1 { font-size: clamp(30px, 9vw, 40px); text-shadow: 4px 4px 0 var(--acid); }
   .tools-total { font-size: 15px; }
 
@@ -820,6 +820,26 @@ main {
   .tools-brand-name { font-size: 24px; letter-spacing: 0.03em; text-shadow: 3px 3px 0 var(--acid); }
   .tools-sidebar-head { gap: 8px; }
   .page-switch a { padding: 4px 8px; }
+}
+
+@media (max-width: 430px) {
+  .tools-sidebar-head {
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-inline: 10px;
+  }
+
+  .tools-sidebar-head .tools-brand-name {
+    font-size: clamp(19px, 6vw, 27px);
+  }
+
+  .tools-sidebar-head .tools-sidebar-link {
+    padding-inline: 6px;
+  }
+
+  .tools-sidebar-head .page-switch a {
+    padding-inline: 7px;
+  }
 }
 
 @media (hover: none) and (pointer: coarse) {
