@@ -1950,7 +1950,6 @@
   }
 
   .tools-sidebar-actions:has(.prototype-user) {
-    order: 1;
     gap: 0;
   }
 
