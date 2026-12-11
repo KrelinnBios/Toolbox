@@ -1974,24 +1974,6 @@
 }
 
 @media (max-width: 430px) {
-  .tools-sidebar-head:has(.prototype-user) {
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-inline: 10px;
-  }
-
-  .tools-sidebar-head:has(.prototype-user) .tools-brand-name {
-    font-size: clamp(19px, 6vw, 27px);
-  }
-
-  .tools-sidebar-head:has(.prototype-user) .tools-sidebar-link {
-    padding-inline: 6px;
-  }
-
-  .tools-sidebar-head:has(.prototype-user) .page-switch a {
-    padding-inline: 7px;
-  }
-
   .prototype-stats,
   .prototype-kpi-grid,
   .prototype-kpi-grid--2x2 {
