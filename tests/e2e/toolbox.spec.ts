@@ -65,6 +65,56 @@ test("手机端在目录之间切换时页头位置保持一致，统计位于�
   }
 });
 
+test("手机分类先切换并移动横栏，正文滚动途中不改选中项", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  for (const path of ["/", "/tools"]) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(path);
+    const tabs = page.locator(".tools-tabs");
+    const first = tabs.locator("a").first();
+    await expect(first).toHaveAttribute("aria-current", "location");
+    const target = tabs.locator("a").nth(3);
+    const hash = (await target.getAttribute("href"))!;
+    await target.evaluate((link, targetHash) => {
+      const nav = link.closest("nav")!;
+      const trace = document.createElement("div");
+      trace.id = "test-scroll-trace";
+      trace.hidden = true;
+      document.body.append(trace);
+      const original = Element.prototype.scrollIntoView;
+      Element.prototype.scrollIntoView = function (options) {
+        if (`#${this.id}` === targetHash) {
+          trace.dataset.begin = JSON.stringify({
+            active: nav.querySelector('[aria-current="location"]')?.getAttribute("href"),
+            top: scrollY,
+            left: nav.scrollLeft,
+            behavior: typeof options === "object" ? options.behavior : null,
+          });
+        }
+        return original.call(this, options);
+      };
+      const observer = new MutationObserver(() => {
+        if (nav.querySelector('[aria-current="location"]') !== link) trace.dataset.changed = "yes";
+      });
+      (link as HTMLAnchorElement).click();
+      observer.observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+      addEventListener("scrollend", () => observer.disconnect(), { once: true });
+    }, hash);
+    const trace = page.locator("#test-scroll-trace");
+    await expect(trace).toHaveAttribute("data-begin", /smooth/);
+    const started = JSON.parse((await trace.getAttribute("data-begin"))!);
+    expect(started).toMatchObject({ active: hash, top: 0, behavior: "smooth" });
+    expect(started.left).toBeGreaterThan(0);
+    await expect.poll(() => page.locator(hash).evaluate(node =>
+      Math.abs(node.getBoundingClientRect().top - parseFloat(getComputedStyle(node).scrollMarginTop)),
+    )).toBeLessThan(2);
+    await expect(target).toHaveAttribute("aria-current", "location");
+    expect(await trace.getAttribute("data-changed")).toBeNull();
+    await page.keyboard.press("Home");
+    await expect(first).toHaveAttribute("aria-current", "location");
+  }
+});
+
 test("每个已注册的计算器独立路由由服务端给出可读内容", async ({ request }) => {
   const tools = toolGroups.flatMap(group => group.tools);
   expect((await request.get("/tools/toolbox-unknown-tool")).status()).toBe(404);
