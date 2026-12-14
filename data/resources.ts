@@ -733,7 +733,7 @@ export const resourceCatalog: ResourceCategory[] = [
       },
       {
         "name": "大象网络",
-        "url": "https://dx.elphantroute.com/app#/register?code=n5KEb6em",
+        "url": "https://dx.elephant111.org/app#/register?code=n5KEb6em",
         "desc": "提供网络代理订阅服务。",
         "group": "网络订阅"
       },
