@@ -198,7 +198,7 @@ const sourceSiteCategories = [
       { name: "PriceAI", url: "https://priceai.cc/", desc: "AI 低价卡网订阅与中转 API 比价雷达。", group: "比价导航" },
       { name: "OpenPrice", url: "https://www.openprice.cc/", desc: "聚合 AI 订阅与卡网渠道报价的比价平台。", group: "比价导航" },
       { name: "DaseinAI", url: "https://www.daseinai.xyz/register?aff=VWHM8SMXYMLH", desc: "AI 模型 API 接入与中转服务。", group: "API 中转" },
-      { name: "大象网络", url: "https://dx.elphantroute.com/app#/register?code=n5KEb6em", desc: "提供网络代理订阅服务。", group: "网络订阅" },
+      { name: "大象网络", url: "https://dx.elephant111.org/app#/register?code=n5KEb6em", desc: "提供网络代理订阅服务。", group: "网络订阅" },
       { name: "Roogoo", url: "https://wap.roogoo.money/register?inviteCode=wppa3j", desc: "提供加密货币充值的虚拟卡与全球支付服务。", group: "虚拟卡" },
     ],
   },
