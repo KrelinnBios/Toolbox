@@ -26,7 +26,7 @@ test("资源导航可搜索、清除并恢复分类", async ({ page, request }) 
   await expect(page.locator(".prototype-submit-entry")).toBeHidden();
   await box.fill("does-not-exist-anywhere");
   await expect(page.getByText("没有找到匹配的站点，换个关键词试试。")).toBeVisible();
-  await page.locator('.tools-tabs a[href="#image-editing"]').click();
+  await page.locator('.tools-tabs:visible a[href="#image-editing"]').click();
   await expect(box).toHaveValue("");
   await expect(page).toHaveURL(/#image-editing$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -70,7 +70,12 @@ test("手机分类先切换并移动横栏，正文滚动途中不改选中项",
   for (const path of ["/", "/tools"]) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(path);
-    const tabs = page.locator(".tools-tabs");
+    const tabs = page.locator(".tools-tabs--inline");
+    const search = page.getByRole("searchbox");
+    await expect(tabs).toBeVisible();
+    await expect(page.locator(".tools-sidebar .tools-tabs")).toBeHidden();
+    expect((await tabs.boundingBox())!.y).toBeGreaterThanOrEqual((await search.boundingBox())!.y + (await search.boundingBox())!.height);
+    await expect(tabs).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     const first = tabs.locator("a").first();
     await expect(first).toHaveAttribute("aria-current", "location");
     const target = tabs.locator("a").nth(3);
@@ -109,9 +114,17 @@ test("手机分类先切换并移动横栏，正文滚动途中不改选中项",
       Math.abs(node.getBoundingClientRect().top - parseFloat(getComputedStyle(node).scrollMarginTop)),
     )).toBeLessThan(2);
     await expect(target).toHaveAttribute("aria-current", "location");
+    await expect(tabs).toHaveAttribute("data-stuck", "");
+    await expect(tabs).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     expect(await trace.getAttribute("data-changed")).toBeNull();
     await page.keyboard.press("Home");
     await expect(first).toHaveAttribute("aria-current", "location");
+    await expect(tabs).not.toHaveAttribute("data-stuck", "");
+    await expect(tabs).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await page.setViewportSize({ width: 1200, height: 820 });
+    await expect(tabs).toBeHidden();
+    await expect(page.locator(".tools-sidebar .tools-tabs")).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 820 });
   }
 });
 

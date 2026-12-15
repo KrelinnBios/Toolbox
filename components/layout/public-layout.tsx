@@ -3,15 +3,16 @@ import { repositoryUrl } from "../../config/site";
 import { publicCopy } from "../../i18n/public";
 
 export function PublicLayout({
-  selected, directory, actions, children,
+  selected, directory, mobileDirectory, actions, children,
 }: {
   selected?: "resources" | "tools";
   directory?: ReactNode;
+  mobileDirectory?: boolean;
   actions?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="tools-layout">
+    <div className={`tools-layout${mobileDirectory ? " tools-layout--inline-directory" : ""}`}>
       <aside className="tools-sidebar" aria-labelledby="directory-label">
         <div className="tools-sidebar-head">
           <a className="tools-brand" href="/">

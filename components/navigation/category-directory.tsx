@@ -5,10 +5,11 @@ import { publicCopy } from "../../i18n/public";
 
 export type DirectoryEntry = { id: string; label: string; count: number };
 
-export function CategoryDirectory({ entries, hrefPrefix = "", beforeNavigate }: {
+export function CategoryDirectory({ entries, hrefPrefix = "", beforeNavigate, inline = false }: {
   entries: DirectoryEntry[];
   hrefPrefix?: string;
   beforeNavigate?: () => void;
+  inline?: boolean;
 }) {
   const [active, setActive] = useState<string | undefined>(entries[0]?.id);
   const navigation = useRef<HTMLElement>(null);
@@ -34,9 +35,12 @@ export function CategoryDirectory({ entries, hrefPrefix = "", beforeNavigate }: 
     if (hrefPrefix) return;
     let frame = 0;
     function update() {
-      if (frame || jump.current) return;
+      if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
+        const bar = navigation.current;
+        if (!bar?.getClientRects().length) return;
+        if (inline) bar.toggleAttribute("data-stuck", Math.abs(bar.getBoundingClientRect().top) < 1);
         if (jump.current) return;
         const visible = entries.map(entry => document.getElementById(entry.id))
           .filter((node): node is HTMLElement => !!node && !node.hidden);
@@ -48,7 +52,7 @@ export function CategoryDirectory({ entries, hrefPrefix = "", beforeNavigate }: 
     }
     function onScroll() {
       if (jump.current) waitForScrollToSettle();
-      else update();
+      update();
     }
     function onKeyDown(event: KeyboardEvent) {
       if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) finishJump();
@@ -73,7 +77,7 @@ export function CategoryDirectory({ entries, hrefPrefix = "", beforeNavigate }: 
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("resize", update);
     };
-  }, [entries, finishJump, hrefPrefix, waitForScrollToSettle]);
+  }, [entries, finishJump, hrefPrefix, inline, waitForScrollToSettle]);
 
   useLayoutEffect(() => {
     if (!active || !matchMedia("(max-width: 800px)").matches) return;
@@ -86,7 +90,7 @@ export function CategoryDirectory({ entries, hrefPrefix = "", beforeNavigate }: 
   }, [active]);
 
   return (
-    <nav ref={navigation} className="tools-tabs" aria-label={publicCopy.directory}>
+    <nav ref={navigation} className={`tools-tabs${inline ? " tools-tabs--inline" : ""}`} aria-label={publicCopy.directory}>
       {entries.map(({ id, label, count }) => (
         <a key={id} href={`${hrefPrefix}#${id}`} className={`tools-tab category-${id}${!hrefPrefix && active === id ? " is-active" : ""}`}
           aria-current={!hrefPrefix && active === id ? "location" : undefined}

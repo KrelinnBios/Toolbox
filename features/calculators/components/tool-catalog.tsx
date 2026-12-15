@@ -21,9 +21,10 @@ export function ToolCatalog() {
   }));
   const count = groups.reduce((sum, group) => sum + group.tools.length, 0);
   return (
-    <PublicLayout selected="tools" directory={<CategoryDirectory entries={toolDirectoryEntries} beforeNavigate={() => setSearch("")} />}>
+    <PublicLayout selected="tools" mobileDirectory directory={<CategoryDirectory entries={toolDirectoryEntries} beforeNavigate={() => setSearch("")} />}>
       <CatalogHeading title={copy.title} count={copy.count(count)} />
       <SearchBox value={search} onChange={setSearch} label={copy.searchLabel} placeholder={copy.placeholder} />
+      <CategoryDirectory entries={toolDirectoryEntries} beforeNavigate={() => setSearch("")} inline />
       <p className="tools-empty" hidden={count > 0}>{copy.empty}</p>
       <div className="tools-sections">
         {groups.map(group => (

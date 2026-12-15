@@ -80,12 +80,13 @@ export function ResourceDirectory({ catalog, promotions, homeSlots, categorySlot
   }));
   const total = filtered.reduce((sum, category) => sum + category.items.length, 0);
   return (
-    <PublicLayout selected="resources" actions={actions}
+    <PublicLayout selected="resources" mobileDirectory actions={actions}
       directory={<CategoryDirectory entries={entries} beforeNavigate={() => setSearch("")} />}>
       {loginFallback}
       <CatalogHeading title={copy.title} count={copy.count(total)} />
       <p className="tools-disclaimer"><strong>{copy.disclaimerLabel}</strong> {copy.disclaimer}</p>
       <SearchBox value={search} onChange={setSearch} label={copy.searchLabel} placeholder={copy.placeholder} />
+      <CategoryDirectory entries={entries} beforeNavigate={() => setSearch("")} inline />
       <p className="tools-empty" hidden={total > 0 || homeVisible.length > 0}>{copy.empty}</p>
       <div className="tools-sections">
         {homeVisible.length > 0 && (

@@ -656,6 +656,8 @@ main {
   .tools-sidebar-actions { position: absolute; left: 14px; bottom: 8px; gap: 0; }
 }
 
+.tools-tabs.tools-tabs--inline { display: none; }
+
 @media (min-width: 1500px) {
   .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -754,6 +756,34 @@ main {
   .tools-sidebar-link:active { color: var(--ink); background: var(--acid); }
   .tools-sidebar-link svg { width: 21px; height: 21px; }
   .tools-tabs::-webkit-scrollbar { display: none; }
+
+  .tools-layout--inline-directory .tools-sidebar {
+    position: relative;
+    z-index: auto;
+    padding-bottom: 0;
+    border-bottom: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+  }
+  .tools-layout--inline-directory .tools-sidebar .tools-nav { display: none; }
+
+  .tools-tabs.tools-tabs--inline {
+    --directory-gutter: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    margin: 0 calc(-1 * var(--directory-gutter)) 12px;
+    padding: 8px var(--directory-gutter) 10px;
+    scroll-padding-inline: var(--directory-gutter);
+    border-bottom: 1px solid transparent;
+    background: transparent;
+  }
+  .tools-tabs--inline[data-stuck] {
+    background: var(--paper);
+    border-bottom-color: var(--ink);
+  }
   .tools-tab {
     flex: none;
     width: auto;
@@ -813,6 +843,7 @@ main {
 }
 
 @media (max-width: 380px) {
+  .tools-tabs.tools-tabs--inline { --directory-gutter: 14px; }
   .tools-tabs { padding-left: 14px; padding-right: 0; scroll-padding-left: 14px; }
   .tools-tab { min-height: 42px; padding: 7px 10px; font-size: 14px; }
   .tools-section-title { font-size: 20px; }
