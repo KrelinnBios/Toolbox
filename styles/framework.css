@@ -92,8 +92,8 @@ button.prototype-record-url { background: none; border: 0; padding: 0; cursor: p
 .workspace-select-trigger:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .workspace-select-trigger:disabled { cursor: not-allowed; opacity: .6; }
 .workspace-select-options {
-  position: absolute; z-index: 20; inset: calc(100% + 4px) auto auto 0;
-  box-sizing: border-box; width: max-content; min-width: 100%; max-width: min(20rem, calc(100vw - 40px));
+  position: absolute; z-index: 20; inset-block-start: calc(100% + 4px); inset-inline: 0;
+  box-sizing: border-box;
   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
   margin: 0; padding: .2rem; list-style: none; border: 2px solid var(--ink); background: var(--surface);
   color: var(--ink); box-shadow: 3px 3px var(--ink);
@@ -103,13 +103,9 @@ button.prototype-record-url { background: none; border: 0; padding: 0; cursor: p
 .workspace-select-options li { padding: .45rem .65rem; overflow-wrap: anywhere; cursor: pointer; }
 .workspace-select-options [aria-selected="true"] { font-weight: 700; }
 .workspace-select-options :is([data-active], li:hover) { background: var(--ink); color: var(--surface); }
-.prototype-panel-heading .workspace-select { min-inline-size: min(7.5rem, 100%); }
-.prototype-panel-heading .workspace-select-options,
-.toolbox-site-filters > .workspace-select:last-child .workspace-select-options { inset-inline: auto 0; }
+.prototype-panel-heading .workspace-select { inline-size: min(5.5rem, 100%); }
+.prototype-panel-heading .workspace-select-trigger { padding-inline: .45rem; gap: .35rem; }
 .toolbox-site-filters > .workspace-select { width: fit-content; flex: 0 1 auto; min-width: min(6.75rem, 100%); }
-@media (max-width: 540px) {
-  .toolbox-site-filters > .workspace-select:nth-of-type(3) .workspace-select-options { inset-inline: auto 0; }
-}
 
 /* Keep sign-in compact without changing layouts for receipts or other dialogs. */
 .prototype-modal.prototype-login-modal { width: min(360px, calc(100% - 32px)); }

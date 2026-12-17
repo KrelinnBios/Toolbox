@@ -301,6 +301,9 @@ test("后台时间范围和站点筛选使用统一的站内下拉", async ({ pa
   await revenuePeriod.focus();
   await revenuePeriod.press("ArrowDown");
   await expect(page.getByRole("listbox", { name: "收款时间范围" })).toBeVisible();
+  const revenueMenu = page.getByRole("listbox", { name: "收款时间范围" });
+  expect((await revenueMenu.boundingBox())?.width).toEqual((await revenuePeriod.boundingBox())?.width);
+  expect((await revenueMenu.boundingBox())!.width).toBeLessThan(100);
   await revenuePeriod.press("Escape");
   await expect(revenuePeriod).toHaveAttribute("aria-expanded", "false");
   const initialBounds = await revenuePeriod.boundingBox();
@@ -324,6 +327,7 @@ test("后台时间范围和站点筛选使用统一的站内下拉", async ({ pa
   const menu = page.getByRole("listbox", { name: "分类", exact: true });
 
   expect((await menu.boundingBox())!.width).toBeLessThan(125);
+  expect((await menu.boundingBox())?.width).toEqual((await category.boundingBox())?.width);
   const fullMenuFits = await menu.evaluate(element => ({
     noOverflow: element.scrollHeight <= element.clientHeight + 1,
     scrollbar: getComputedStyle(element).scrollbarWidth,
@@ -349,6 +353,11 @@ test("后台时间范围和站点筛选使用统一的站内下拉", async ({ pa
   await expect(category).toHaveText(name);
   await expect(menu).toBeHidden();
   await expect(group).toHaveText("全部小组");
+  await group.click();
+  const groupMenu = page.getByRole("listbox", { name: "细分小组" });
+  const groupBox = (await group.boundingBox())!;
+  expect(await groupMenu.boundingBox()).toMatchObject({ x: groupBox.x, width: groupBox.width });
+  await group.press("Escape");
   await page.setViewportSize({ width: 390, height: 800 });
   const statusMenu = page.getByRole("listbox", { name: "站点状态" });
   await status.click();
