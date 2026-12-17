@@ -32,7 +32,7 @@ export function LoginEntry({ className, label = "提交网站", next, initialOpe
       event.preventDefault();
       setOpen(true);
     }}>{label}</a>
-    {open && <Modal dialogRef={dialog} label="登录 / 注册" wide={false} onClose={dismiss}
+    {open && <Modal dialogRef={dialog} label="登录 / 注册" wide={false} className="prototype-login-modal" onClose={dismiss}
       heading={<div className="prototype-modal-head">
         <h2>登录 / 注册</h2>
         <button className="prototype-modal-close" type="button" aria-label="关闭" onClick={dismiss}>

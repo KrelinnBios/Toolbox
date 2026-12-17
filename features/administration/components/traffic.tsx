@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceSelect } from "../../../components/ui/workspace-select";
+
 import { useState } from "react";
 import { MS_PER_DAY, TREND_RANGES, type AnalyticsPayload, type ApplicationRecord, type TrendRangeDays } from "../../../src/shared/types";
 import { WorkspaceTable, type TableColumn } from "../../../components/ui/workspace-table";
@@ -86,10 +88,9 @@ export function Traffic({ initial, admin, initialNow }: { initial: AnalyticsPayl
   const trend = <section className="prototype-panel prototype-trend-card">
         <div className="prototype-panel-heading">
           <h2>近 {data.days} 日点击趋势</h2>
-          <label>时间范围 <select value={data.days} disabled={pending}
-            onChange={event => void setDays(Number(event.currentTarget.value) as TrendRangeDays)}>
-            {TREND_RANGES.map(day => <option key={day} value={day}>{day} 天</option>)}
-          </select></label>
+          <WorkspaceSelect label="时间范围" value={String(data.days)} disabled={pending}
+            options={TREND_RANGES.map(day => ({ value: String(day), label: `${day} 天` }))}
+            onChange={value => void setDays(Number(value) as TrendRangeDays)} />
         </div>
         <p>合计 {number.format(data.trendTotal)} 次</p>
         <svg className="toolbox-trend" viewBox={`0 0 ${width} 175`} role="img" aria-label={`近 ${data.days} 日点击趋势，共 ${data.trendTotal} 次`}>
@@ -108,9 +109,9 @@ export function Traffic({ initial, admin, initialNow }: { initial: AnalyticsPayl
       <div className="prototype-analytics-grid">
         <section className="prototype-panel prototype-revenue-card">
           <div className="prototype-panel-heading"><h2>首页推广收入</h2>
-            <label>收款时间范围 <select value={revenueDays} onChange={event => setRevenueDays(Number(event.currentTarget.value) as TrendRangeDays)}>
-              {TREND_RANGES.map(day => <option key={day} value={day}>{day} 天</option>)}
-            </select></label>
+            <WorkspaceSelect label="收款时间范围" value={String(revenueDays)}
+              options={TREND_RANGES.map(day => ({ value: String(day), label: `${day} 天` }))}
+              onChange={value => setRevenueDays(Number(value) as TrendRangeDays)} />
           </div>
           <dl className="prototype-revenue-summary">
             <div className="prototype-revenue-row"><dt>已收款 <span>{number.format(paidInRange.length)} 笔</span></dt>

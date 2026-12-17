@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkspaceSelect } from "../../../components/ui/workspace-select";
+
 import { useState } from "react";
 import { Modal } from "../../../components/ui/modal";
 import { SearchBox } from "../../../components/ui/search-box";
@@ -103,15 +105,15 @@ export function AdminSites({ initial, onlyPromotions, initialNow }: {
     <div className="prototype-filter-bar toolbox-site-filters toolbox-workspace-search">
       <SearchBox value={query} onChange={value => { setQuery(value); setPage(0); }} label="搜索站点"
         placeholder="搜索站点名称、描述、域名或订单号" />
-      <label><span className="sr-only">分类</span><select value={effectiveCategory} onChange={event => {
-        setCategory(event.currentTarget.value); setGroup(""); setPage(0);
-      }}><option value="">全部分类</option>{categories.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-      <label><span className="sr-only">细分小组</span><select value={effectiveGroup} disabled={!groups.length} onChange={event => {
-        setGroup(event.currentTarget.value); setPage(0);
-      }}><option value="">全部小组</option>{groups.map(item => <option key={item}>{item}</option>)}</select></label>
-      <label><span className="sr-only">站点状态</span><select value={status} onChange={event => {
-        setStatus(event.currentTarget.value); setPage(0);
-      }}><option value="live">已上线</option><option value="removed">已下架</option><option value="all">全部状态</option></select></label>
+      <WorkspaceSelect label="分类" value={effectiveCategory}
+        options={[{ value: "", label: "全部分类" }, ...categories.map(item => ({ value: item.id, label: item.label }))]}
+        onChange={value => { setCategory(value); setGroup(""); setPage(0); }} />
+      <WorkspaceSelect label="细分小组" value={effectiveGroup} disabled={!groups.length}
+        options={[{ value: "", label: "全部小组" }, ...groups.map(item => ({ value: item, label: item }))]}
+        onChange={value => { setGroup(value); setPage(0); }} />
+      <WorkspaceSelect label="站点状态" value={status}
+        options={[{ value: "live", label: "已上线" }, { value: "removed", label: "已下线" }, { value: "all", label: "全部状态" }]}
+        onChange={value => { setStatus(value); setPage(0); }} />
     </div>
     {error && <p role="alert">{error}</p>}
     <section className="prototype-panel">

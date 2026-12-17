@@ -199,6 +199,18 @@ test("首页打开登录弹窗，受限深链保留查询，独立登录页可�
   const modal = page.getByRole("dialog", { name: "登录 / 注册" });
   await expect(page).toHaveURL("http://127.0.0.1:4179/");
   await expect(modal.getByLabel("用户名")).toBeFocused();
+  const desktop = await modal.boundingBox();
+  expect(desktop).not.toBeNull();
+  expect(desktop!.width).toBeLessThanOrEqual(366);
+  const usernameBox = (await modal.getByLabel("用户名").boundingBox())!;
+  const passwordBox = (await modal.getByLabel("密码").boundingBox())!;
+  expect(passwordBox.y - (usernameBox.y + usernameBox.height)).toBeLessThanOrEqual(40);
+  const desktopViewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 640 });
+  const mobile = (await modal.boundingBox())!;
+  expect(mobile.x).toBeGreaterThanOrEqual(12);
+  expect(mobile.x + mobile.width).toBeLessThanOrEqual(308);
+  await page.setViewportSize(desktopViewport);
   await page.keyboard.press("Escape");
   await expect(modal).toHaveCount(0);
   await expect(entry).toBeFocused();
@@ -273,7 +285,64 @@ test("关闭 JavaScript 的公开首屏和索引标记保持可读", async ({ br
   expect(await (await request.get("/robots.txt")).text()).toContain(`Sitemap: ${canonicalOrigin}/sitemap.xml`);
 });
 
+test("后台时间范围和站点筛选使用统一的站内下拉", async ({ page }) => {
+  const local = await page.request.post("/api/auth/login", {
+    data: { account: "qa" + Date.now().toString(36), password: "toolboxlocal1234" },
+  });
+  expect(local.status()).toBe(200);
+  await page.goto("/account");
+  const switchRole = page.getByRole("button", { name: "切到管理员" });
+  await expect(async () => {
+    if (!page.url().endsWith("/admin/account")) await switchRole.click({ timeout: 1_200 });
+    await expect(page).toHaveURL(/\/admin\/account$/, { timeout: 1_200 });
+  }).toPass({ timeout: 15_000 });
+  const revenuePeriod = page.getByRole("combobox", { name: "收款时间范围", exact: true });
+  await expect(revenuePeriod).toBeEnabled();
+  await revenuePeriod.focus();
+  await revenuePeriod.press("ArrowDown");
+  await expect(page.getByRole("listbox", { name: "收款时间范围" })).toBeVisible();
+  await revenuePeriod.press("Escape");
+  await expect(revenuePeriod).toHaveAttribute("aria-expanded", "false");
+  const initialBounds = await revenuePeriod.boundingBox();
+  await revenuePeriod.press("ArrowDown");
+  await revenuePeriod.press("End");
+  await revenuePeriod.press("Enter");
+  await expect(revenuePeriod).toHaveText("180 天");
+  expect((await revenuePeriod.boundingBox())?.width).toEqual(initialBounds?.width);
+  await page.goto("/admin/sites");
+  const category = page.getByRole("combobox", { name: "分类", exact: true });
+  const group = page.getByRole("combobox", { name: "细分小组", exact: true });
+  const status = page.getByRole("combobox", { name: "站点状态", exact: true });
+  const adminSearch = page.getByRole("searchbox", { name: "搜索站点" });
+  expect((await category.boundingBox())?.height).toEqual((await adminSearch.boundingBox())?.height);
+  await expect(category).toBeEnabled();
+  await category.focus();
+  await category.press("ArrowDown");
+  const menu = page.getByRole("listbox", { name: "分类", exact: true });
+  const first = menu.getByRole("option").nth(1);
+  const name = await first.innerText();
+  await first.click();
+  await expect(category).toHaveText(name);
+  await expect(menu).toBeHidden();
+  await expect(group).toHaveText("全部小组");
+  await page.setViewportSize({ width: 390, height: 800 });
+  const statusMenu = page.getByRole("listbox", { name: "站点状态" });
+  await status.click();
+  const bounds = await statusMenu.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
+  await statusMenu.getByRole("option", { name: "全部状态" }).click();
+  await expect(status).toHaveText("全部状态");
+  await status.press("Space");
+  await expect(statusMenu).toBeVisible();
+  await status.press("Tab");
+  await expect(statusMenu).toBeHidden();
+});
+
+
 test("正常注册、提交、审核、模拟付款、上线、延期和下架", async ({ page, request, browser }) => {
+  test.setTimeout(90_000);
   const bootstrap = await (await request.get("/api/public/bootstrap")).json();
   expect(bootstrap.paymentMode).toBe("mock");
   await page.setViewportSize({ width: 390, height: 800 });
@@ -288,8 +357,12 @@ test("正常注册、提交、审核、模拟付款、上线、延期和下架",
   await expect(page).toHaveURL(/\/advertise\?placement=free#apply$/);
   await expect(page.getByRole("button", { name: "免费收录" })).toHaveAttribute("aria-pressed", "true");
   const draft = page.locator('input[name="name"]');
-  await draft.fill("本地草稿");
-  await expect(page.locator("#apply")).toContainText("本地草稿");
+  // The server-rendered form may receive focus before React has hydrated.
+  await expect(async () => {
+    await draft.clear();
+    await draft.fill("本地草稿");
+    await expect(page.locator("#apply")).toContainText("本地草稿", { timeout: 700 });
+  }).toPass({ timeout: 10_000 });
   await page.reload();
   await expect(draft).toHaveValue("");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
@@ -347,7 +420,17 @@ test("正常注册、提交、审核、模拟付款、上线、延期和下架",
   await page.getByRole("button", { name: "关闭" }).click();
   await page.getByRole("button", { name: "切到管理员" }).click();
   await expect(page).toHaveURL(/\/admin\/account$/);
-  await page.getByRole("combobox", { name: "收款时间范围", exact: true }).selectOption("30");
+  const revenuePeriod = page.getByRole("combobox", { name: "收款时间范围", exact: true });
+  await expect(revenuePeriod).toBeEnabled();
+  await revenuePeriod.focus();
+  await revenuePeriod.press("ArrowDown");
+  await expect(page.getByRole("listbox", { name: "收款时间范围" })).toBeVisible();
+  await revenuePeriod.press("Escape");
+  await expect(revenuePeriod).toHaveAttribute("aria-expanded", "false");
+  await revenuePeriod.press("ArrowDown");
+  await revenuePeriod.press("ArrowDown");
+  await revenuePeriod.press("Enter");
+  await expect(revenuePeriod).toHaveText("30 天");
   await expect(page.getByRole("heading", { name: "近 7 日点击趋势" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: name })).toContainText("$14.97");
   await expect(page.getByRole("columnheader")).toHaveText([

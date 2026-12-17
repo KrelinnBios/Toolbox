@@ -21,7 +21,9 @@ export function SearchBox({ value, onChange, label, placeholder }: {
         <input ref={input} id={id} type="search" value={value} onChange={event => onChange(event.currentTarget.value)}
           autoComplete="off" placeholder={placeholder} aria-label={label} />
         <button className="toolbox-clear" type="button" hidden={!value} aria-label="清空搜索"
-          onClick={() => { onChange(""); input.current?.focus(); }}>×</button>
+          onClick={() => { onChange(""); input.current?.focus(); }}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" /></svg>
+        </button>
       </div>
     </div>
   );
