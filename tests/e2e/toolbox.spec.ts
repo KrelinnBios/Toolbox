@@ -310,15 +310,37 @@ test("后台时间范围和站点筛选使用统一的站内下拉", async ({ pa
   await expect(revenuePeriod).toHaveText("180 天");
   expect((await revenuePeriod.boundingBox())?.width).toEqual(initialBounds?.width);
   await page.goto("/admin/sites");
+  await page.setViewportSize({ width: 1440, height: 1400 });
   const category = page.getByRole("combobox", { name: "分类", exact: true });
   const group = page.getByRole("combobox", { name: "细分小组", exact: true });
   const status = page.getByRole("combobox", { name: "站点状态", exact: true });
   const adminSearch = page.getByRole("searchbox", { name: "搜索站点" });
   expect((await category.boundingBox())?.height).toEqual((await adminSearch.boundingBox())?.height);
+  await expect(adminSearch).toHaveCSS("padding-bottom", "4px");
   await expect(category).toBeEnabled();
   await category.focus();
   await category.press("ArrowDown");
   const menu = page.getByRole("listbox", { name: "分类", exact: true });
+
+  const fullMenuFits = await menu.evaluate(element => ({
+    noOverflow: element.scrollHeight <= element.clientHeight + 1,
+    scrollbar: getComputedStyle(element).scrollbarWidth,
+  }));
+  expect(fullMenuFits).toEqual({ noOverflow: true, scrollbar: "none" });
+  await category.press("Escape");
+  await page.setViewportSize({ width: 390, height: 600 });
+  await category.scrollIntoViewIfNeeded();
+  await category.click();
+  const narrowMenu = (await menu.boundingBox())!;
+  expect(narrowMenu.y).toBeGreaterThanOrEqual(0);
+  expect(narrowMenu.y + narrowMenu.height).toBeLessThanOrEqual(600);
+  await category.press("End");
+  const lastOption = menu.getByRole("option").last();
+  const end = (await lastOption.boundingBox())!;
+  expect(end.y + end.height).toBeLessThanOrEqual(narrowMenu.y + narrowMenu.height + 1);
+  await category.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await category.click();
   const first = menu.getByRole("option").nth(1);
   const name = await first.innerText();
   await first.click();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 
 type Option = { value: string; label: string };
 const subscribeToHydration = () => () => {};
@@ -19,7 +19,7 @@ export function WorkspaceSelect({ label, value, onChange, options, disabled = fa
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [above, setAbove] = useState(false);
+  const [placement, setPlacement] = useState<{ above: boolean; limit: number }>();
   const list = useRef<HTMLUListElement>(null);
   const ready = useSyncExternalStore(subscribeToHydration, clientSnapshot, serverSnapshot);
   const available = ready && !disabled && options.length > 0;
@@ -35,6 +35,39 @@ export function WorkspaceSelect({ label, value, onChange, options, disabled = fa
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [expanded]);
 
+
+  useLayoutEffect(() => {
+    if (!expanded) return;
+    const viewport = window.visualViewport;
+    function fitMenu() {
+      const anchor = trigger.current?.getBoundingClientRect();
+      const menu = list.current;
+      if (!anchor || !menu) return;
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const roomAbove = anchor.top - top - 12;
+      const roomBelow = bottom - anchor.bottom - 12;
+      const needsMoreRoom = menu.scrollHeight + (menu.offsetHeight - menu.clientHeight) > roomBelow;
+      const above = needsMoreRoom && roomAbove > roomBelow;
+      const limit = Math.max(0, Math.floor(above ? roomAbove : roomBelow));
+      setPlacement(previous => previous?.above === above && previous.limit === limit ? previous : { above, limit });
+    }
+    function onScroll(event: Event) {
+      if (event.target !== list.current) fitMenu();
+    }
+    fitMenu();
+    window.addEventListener("resize", fitMenu);
+    window.addEventListener("scroll", onScroll, true);
+    viewport?.addEventListener("resize", fitMenu);
+    viewport?.addEventListener("scroll", fitMenu);
+    return () => {
+      window.removeEventListener("resize", fitMenu);
+      window.removeEventListener("scroll", onScroll, true);
+      viewport?.removeEventListener("resize", fitMenu);
+      viewport?.removeEventListener("scroll", fitMenu);
+    };
+  }, [expanded, options.length]);
+
   useEffect(() => {
     const menu = list.current;
     const item = menu?.children[active] as HTMLElement | undefined;
@@ -43,13 +76,10 @@ export function WorkspaceSelect({ label, value, onChange, options, disabled = fa
     else if (item.offsetTop + item.offsetHeight > menu.scrollTop + menu.clientHeight) {
       menu.scrollTop = item.offsetTop + item.offsetHeight - menu.clientHeight;
     }
-  }, [expanded, active]);
+  }, [expanded, active, placement]);
 
   function show(index: number) {
     if (!available) return;
-    const bounds = trigger.current?.getBoundingClientRect();
-    setAbove(!!bounds && window.innerHeight - bounds.bottom < Math.min(options.length * 40 + 14, 256)
-      && bounds.top > window.innerHeight - bounds.bottom);
     setActive(index);
     setOpen(true);
   }
@@ -90,7 +120,7 @@ export function WorkspaceSelect({ label, value, onChange, options, disabled = fa
     }
   }
 
-  return <div className="workspace-select" ref={root} data-above={above || undefined}>
+  return <div className="workspace-select" ref={root} data-above={placement?.above || undefined}>
     <button ref={trigger} type="button" className="workspace-select-trigger" role="combobox"
       aria-label={label} aria-expanded={expanded} aria-controls={expanded ? id : undefined}
       aria-activedescendant={expanded && options[active] ? `${id}-${active}` : undefined}
@@ -99,7 +129,7 @@ export function WorkspaceSelect({ label, value, onChange, options, disabled = fa
       <span>{options[selected]?.label ?? label}</span>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
     </button>
-    {expanded && <ul id={id} ref={list} className="workspace-select-options" role="listbox" aria-label={label}>
+    {expanded && <ul id={id} ref={list} style={{ maxHeight: placement?.limit }} className="workspace-select-options" role="listbox" aria-label={label}>
       {options.map((option, index) => <li key={option.value} id={`${id}-${index}`}
         role="option" aria-selected={option.value === value} data-active={index === active || undefined}
         onMouseDown={event => event.preventDefault()} onClick={() => choose(index)}>

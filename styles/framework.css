@@ -62,7 +62,9 @@ button.prototype-record-url { background: none; border: 0; padding: 0; cursor: p
   box-sizing: border-box;
   min-block-size: var(--toolbox-control-size);
   block-size: var(--toolbox-control-size);
-  padding-block: 0;
+  /* Counter the slight downward bias of Windows CJK text metrics in search inputs. */
+  padding-block: 0 4px;
+  line-height: 1.25;
   padding-inline-end: 3rem;
 }
 .toolbox-clear {
@@ -92,10 +94,11 @@ button.prototype-record-url { background: none; border: 0; padding: 0; cursor: p
 .workspace-select-options {
   position: absolute; z-index: 20; inset: calc(100% + 4px) auto auto 0;
   box-sizing: border-box; width: max-content; min-width: 100%; max-width: min(20rem, calc(100vw - 40px));
-  max-height: min(16rem, 44dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--muted) var(--surface);
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
   margin: 0; padding: .2rem; list-style: none; border: 2px solid var(--ink); background: var(--surface);
   color: var(--ink); box-shadow: 3px 3px var(--ink);
 }
+.workspace-select-options::-webkit-scrollbar { display: none; }
 .workspace-select[data-above] .workspace-select-options { inset-block-start: auto; inset-block-end: calc(100% + 4px); }
 .workspace-select-options li { padding: .45rem .65rem; overflow-wrap: anywhere; cursor: pointer; }
 .workspace-select-options [aria-selected="true"] { font-weight: 700; }
