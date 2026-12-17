@@ -106,9 +106,8 @@ button.prototype-record-url { background: none; border: 0; padding: 0; cursor: p
 .prototype-panel-heading .workspace-select { min-inline-size: min(7.5rem, 100%); }
 .prototype-panel-heading .workspace-select-options,
 .toolbox-site-filters > .workspace-select:last-child .workspace-select-options { inset-inline: auto 0; }
-.toolbox-site-filters > .workspace-select { flex: 0 1 auto; min-width: min(8.5rem, 100%); }
+.toolbox-site-filters > .workspace-select { width: fit-content; flex: 0 1 auto; min-width: min(6.75rem, 100%); }
 @media (max-width: 540px) {
-  .toolbox-site-filters > .workspace-select { flex: 1 1 calc(50% - 5px); min-width: 0; }
   .toolbox-site-filters > .workspace-select:nth-of-type(3) .workspace-select-options { inset-inline: auto 0; }
 }
 

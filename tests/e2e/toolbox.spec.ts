@@ -316,12 +316,14 @@ test("后台时间范围和站点筛选使用统一的站内下拉", async ({ pa
   const status = page.getByRole("combobox", { name: "站点状态", exact: true });
   const adminSearch = page.getByRole("searchbox", { name: "搜索站点" });
   expect((await category.boundingBox())?.height).toEqual((await adminSearch.boundingBox())?.height);
+  expect((await category.boundingBox())!.width).toBeLessThan(120);
   await expect(adminSearch).toHaveCSS("padding-bottom", "4px");
   await expect(category).toBeEnabled();
   await category.focus();
   await category.press("ArrowDown");
   const menu = page.getByRole("listbox", { name: "分类", exact: true });
 
+  expect((await menu.boundingBox())!.width).toBeLessThan(125);
   const fullMenuFits = await menu.evaluate(element => ({
     noOverflow: element.scrollHeight <= element.clientHeight + 1,
     scrollbar: getComputedStyle(element).scrollbarWidth,
